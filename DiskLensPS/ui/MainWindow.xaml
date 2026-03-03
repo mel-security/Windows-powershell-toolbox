@@ -1,0 +1,574 @@
+<Window
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="DiskLensPS — Analyseur de disque"
+    Height="750" Width="1100"
+    MinHeight="600" MinWidth="850"
+    WindowStartupLocation="CenterScreen"
+    Background="#1E1E2E"
+    Foreground="#CDD6F4"
+    FontFamily="Segoe UI"
+    FontSize="13">
+
+    <Window.Resources>
+        <!-- ── Colors ── -->
+        <SolidColorBrush x:Key="BgBase"      Color="#1E1E2E"/>
+        <SolidColorBrush x:Key="BgSurface"   Color="#313244"/>
+        <SolidColorBrush x:Key="BgOverlay"   Color="#45475A"/>
+        <SolidColorBrush x:Key="AccentBlue"  Color="#89B4FA"/>
+        <SolidColorBrush x:Key="AccentGreen" Color="#A6E3A1"/>
+        <SolidColorBrush x:Key="AccentRed"   Color="#F38BA8"/>
+        <SolidColorBrush x:Key="AccentYellow"Color="#F9E2AF"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#CDD6F4"/>
+        <SolidColorBrush x:Key="TextMuted"   Color="#6C7086"/>
+
+        <!-- ── Button style ── -->
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Background"   Value="#89B4FA"/>
+            <Setter Property="Foreground"   Value="#1E1E2E"/>
+            <Setter Property="FontWeight"   Value="SemiBold"/>
+            <Setter Property="Padding"      Value="12,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor"       Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#B4CFFE"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#45475A"/>
+                                <Setter Property="Foreground" Value="#6C7086"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource PrimaryBtn}">
+            <Setter Property="Background" Value="#F38BA8"/>
+        </Style>
+
+        <Style x:Key="SecondaryBtn" TargetType="Button" BasedOn="{StaticResource PrimaryBtn}">
+            <Setter Property="Background" Value="#45475A"/>
+            <Setter Property="Foreground" Value="#CDD6F4"/>
+        </Style>
+
+        <!-- ── TextBox style ── -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background"        Value="#313244"/>
+            <Setter Property="Foreground"        Value="#CDD6F4"/>
+            <Setter Property="BorderBrush"       Value="#45475A"/>
+            <Setter Property="BorderThickness"   Value="1"/>
+            <Setter Property="Padding"           Value="8,5"/>
+            <Setter Property="CaretBrush"        Value="#89B4FA"/>
+            <Setter Property="SelectionBrush"    Value="#89B4FA"/>
+        </Style>
+
+        <!-- ── ListView style ── -->
+        <Style TargetType="ListView">
+            <Setter Property="Background"      Value="#313244"/>
+            <Setter Property="Foreground"      Value="#CDD6F4"/>
+            <Setter Property="BorderBrush"     Value="#45475A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style TargetType="GridViewColumnHeader">
+            <Setter Property="Background"  Value="#45475A"/>
+            <Setter Property="Foreground"  Value="#CDD6F4"/>
+            <Setter Property="FontWeight"  Value="SemiBold"/>
+            <Setter Property="Padding"     Value="8,4"/>
+            <Setter Property="BorderBrush" Value="#1E1E2E"/>
+        </Style>
+
+        <Style TargetType="ListViewItem">
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#45475A"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#3D5A8A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ── Tab style ── -->
+        <Style TargetType="TabItem">
+            <Setter Property="Background"    Value="#313244"/>
+            <Setter Property="Foreground"    Value="#6C7086"/>
+            <Setter Property="FontSize"      Value="14"/>
+            <Setter Property="FontWeight"    Value="SemiBold"/>
+            <Setter Property="Padding"       Value="16,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#1E1E2E"/>
+                    <Setter Property="Foreground" Value="#89B4FA"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#CDD6F4"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="TabControl">
+            <Setter Property="Background"      Value="#1E1E2E"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
+        <!-- ── ProgressBar ── -->
+        <Style TargetType="ProgressBar">
+            <Setter Property="Background"   Value="#45475A"/>
+            <Setter Property="Foreground"   Value="#89B4FA"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height"       Value="4"/>
+        </Style>
+
+        <!-- ── Separator ── -->
+        <Style TargetType="Separator">
+            <Setter Property="Background" Value="#45475A"/>
+        </Style>
+
+        <!-- ── ScrollBar slim ── -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="6"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- Header -->
+            <RowDefinition Height="*"/>     <!-- Content -->
+            <RowDefinition Height="Auto"/>  <!-- Status bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ══════════ HEADER ══════════ -->
+        <Border Grid.Row="0" Background="#313244" Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="&#x1F50D;" FontSize="22" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="DiskLensPS" FontSize="20" FontWeight="Bold"
+                               Foreground="#89B4FA" VerticalAlignment="Center"/>
+                    <TextBlock Text=" v1.0" FontSize="12" Foreground="#6C7086"
+                               VerticalAlignment="Bottom" Margin="0,0,0,2"/>
+                </StackPanel>
+
+                <!-- Breadcrumb -->
+                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Hidden"
+                              Margin="20,0" VerticalAlignment="Center">
+                    <ItemsControl x:Name="BreadcrumbPanel">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Grid.Column="2" x:Name="TxtScopeNote"
+                           Text="Analyse limitée à C:\Users"
+                           Foreground="#F9E2AF" FontSize="11"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- ══════════ TAB CONTROL ══════════ -->
+        <TabControl Grid.Row="1" x:Name="MainTabs" Margin="0">
+
+            <!-- ─── TAB 1: ANALYSE ─── -->
+            <TabItem Header="&#x1F4C1;  Analyse dossiers">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>  <!-- Path bar -->
+                        <RowDefinition Height="Auto"/>  <!-- Progress -->
+                        <RowDefinition Height="*"/>     <!-- Main content -->
+                        <RowDefinition Height="200"/>   <!-- Top files -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Path bar -->
+                    <Border Grid.Row="0" Background="#313244" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Grid.Column="0" x:Name="TxtScanPath"
+                                     Text="C:\Users"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,8,0"
+                                     FontFamily="Consolas"/>
+
+                            <Button Grid.Column="1" x:Name="BtnBrowse"
+                                    Content="Parcourir…"
+                                    Style="{StaticResource SecondaryBtn}"
+                                    Margin="0,0,8,0"/>
+
+                            <Button Grid.Column="2" x:Name="BtnScan"
+                                    Content="&#x25B6;  Analyser"
+                                    Style="{StaticResource PrimaryBtn}"
+                                    Margin="0,0,8,0"/>
+
+                            <Button Grid.Column="3" x:Name="BtnCancelScan"
+                                    Content="&#x25A0;  Annuler"
+                                    Style="{StaticResource DangerBtn}"
+                                    IsEnabled="False"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Progress -->
+                    <Grid Grid.Row="1" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar Grid.Column="0" x:Name="ScanProgress"
+                                     IsIndeterminate="False" Value="0" Maximum="100"/>
+                        <TextBlock Grid.Column="1" x:Name="TxtScanStatus"
+                                   Text="Prêt" Foreground="#6C7086"
+                                   Margin="12,0,0,0" VerticalAlignment="Center" FontSize="11"/>
+                    </Grid>
+
+                    <!-- Main: Pie chart + folder list -->
+                    <Grid Grid.Row="2" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320"/>   <!-- Pie chart -->
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>     <!-- Folder list -->
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Pie chart canvas -->
+                        <Border Grid.Column="0" Background="#313244" CornerRadius="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="Répartition"
+                                           FontWeight="SemiBold" Foreground="#89B4FA"
+                                           Margin="12,10,12,0"/>
+
+                                <Canvas Grid.Row="1" x:Name="PieCanvas"
+                                        Width="280" Height="280"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Margin="10"/>
+
+                                <!-- Legend -->
+                                <ScrollViewer Grid.Row="2" MaxHeight="120"
+                                              VerticalScrollBarVisibility="Auto"
+                                              Margin="8,0,8,8">
+                                    <ItemsControl x:Name="PieLegend">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="14"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Rectangle Grid.Column="0" Width="10" Height="10"
+                                                               Fill="{Binding Color}"
+                                                               VerticalAlignment="Center"
+                                                               RadiusX="2" RadiusY="2"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                                               Foreground="#CDD6F4" FontSize="11"
+                                                               Margin="4,0,4,0"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding Size}"
+                                                               Foreground="#6C7086" FontSize="11"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+
+                        <!-- Folder list -->
+                        <Border Grid.Column="2" Background="#313244" CornerRadius="8">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="12,10,12,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" x:Name="TxtCurrentFolder"
+                                               Text="Dossiers"
+                                               FontWeight="SemiBold" Foreground="#89B4FA"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" x:Name="TxtTotalSize"
+                                               Text="" Foreground="#6C7086" FontSize="11"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <ListView Grid.Row="1" x:Name="FolderListView"
+                                          BorderThickness="0"
+                                          Background="Transparent"
+                                          VirtualizingPanel.IsVirtualizing="True">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Dossier" Width="300"
+                                                            DisplayMemberBinding="{Binding Name}"/>
+                                            <GridViewColumn Header="Taille" Width="100"
+                                                            DisplayMemberBinding="{Binding SizeHuman}"/>
+                                            <GridViewColumn Header="Fichiers" Width="80"
+                                                            DisplayMemberBinding="{Binding FileCount}"/>
+                                            <GridViewColumn Header="%" Width="60"
+                                                            DisplayMemberBinding="{Binding Percent}"/>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Top large files -->
+                    <Border Grid.Row="3" Background="#313244" CornerRadius="8" Padding="0,0,0,4">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="12,10,12,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="Top 20 fichiers les plus volumineux"
+                                           FontWeight="SemiBold" Foreground="#F9E2AF"/>
+                                <TextBlock Grid.Column="1" x:Name="TxtErrorCount"
+                                           Text="" Foreground="#F38BA8" FontSize="11"/>
+                            </Grid>
+
+                            <ListView Grid.Row="1" x:Name="LargeFilesView"
+                                      BorderThickness="0" Background="Transparent"
+                                      VirtualizingPanel.IsVirtualizing="True">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Fichier" Width="350"
+                                                        DisplayMemberBinding="{Binding Name}"/>
+                                        <GridViewColumn Header="Taille" Width="100"
+                                                        DisplayMemberBinding="{Binding SizeHuman}"/>
+                                        <GridViewColumn Header="Type" Width="70"
+                                                        DisplayMemberBinding="{Binding Extension}"/>
+                                        <GridViewColumn Header="Modifié" Width="140"
+                                                        DisplayMemberBinding="{Binding LastWriteTime}"/>
+                                        <GridViewColumn Header="Chemin" Width="300"
+                                                        DisplayMemberBinding="{Binding Directory}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ─── TAB 2: DOUBLONS ─── -->
+            <TabItem Header="&#x1F4CB;  Doublons exacts">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>   <!-- Controls -->
+                        <RowDefinition Height="Auto"/>   <!-- Progress -->
+                        <RowDefinition Height="Auto"/>   <!-- Summary -->
+                        <RowDefinition Height="*"/>      <!-- Results -->
+                        <RowDefinition Height="Auto"/>   <!-- Action bar -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Controls -->
+                    <Border Grid.Row="0" Background="#313244" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Grid.Column="0" x:Name="TxtDupPath"
+                                     Text="C:\Users"
+                                     VerticalAlignment="Center"
+                                     Margin="0,0,8,0"
+                                     FontFamily="Consolas"/>
+
+                            <Button Grid.Column="1" x:Name="BtnDupBrowse"
+                                    Content="Parcourir…"
+                                    Style="{StaticResource SecondaryBtn}"
+                                    Margin="0,0,8,0"/>
+
+                            <Button Grid.Column="2" x:Name="BtnDupScan"
+                                    Content="&#x25B6;  Chercher doublons"
+                                    Style="{StaticResource PrimaryBtn}"
+                                    Margin="0,0,8,0"/>
+
+                            <Button Grid.Column="3" x:Name="BtnCancelDup"
+                                    Content="&#x25A0;  Annuler"
+                                    Style="{StaticResource DangerBtn}"
+                                    IsEnabled="False"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Progress -->
+                    <Grid Grid.Row="1" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar Grid.Column="0" x:Name="DupProgress"
+                                     IsIndeterminate="False" Value="0" Maximum="100"/>
+                        <TextBlock Grid.Column="1" x:Name="TxtDupStatus"
+                                   Text="Prêt" Foreground="#6C7086"
+                                   Margin="12,0,0,0" VerticalAlignment="Center" FontSize="11"/>
+                    </Grid>
+
+                    <!-- Summary chips -->
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Border Background="#313244" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Groupes : " Foreground="#6C7086" FontSize="12"/>
+                                <TextBlock x:Name="TxtDupGroups" Text="—"
+                                           Foreground="#89B4FA" FontWeight="SemiBold" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#313244" CornerRadius="6" Padding="10,6" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Doublons : " Foreground="#6C7086" FontSize="12"/>
+                                <TextBlock x:Name="TxtDupCount" Text="—"
+                                           Foreground="#F9E2AF" FontWeight="SemiBold" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#313244" CornerRadius="6" Padding="10,6">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Espace récupérable : " Foreground="#6C7086" FontSize="12"/>
+                                <TextBlock x:Name="TxtDupWaste" Text="—"
+                                           Foreground="#A6E3A1" FontWeight="SemiBold" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Results -->
+                    <Border Grid.Row="3" Background="#313244" CornerRadius="8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="12,10,12,6">
+                                <TextBlock Text="Groupes de doublons (cliquez pour développer)"
+                                           FontWeight="SemiBold" Foreground="#89B4FA"/>
+                            </Grid>
+
+                            <TreeView Grid.Row="1" x:Name="DupTreeView"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Foreground="#CDD6F4"
+                                      VirtualizingPanel.IsVirtualizing="True">
+                                <TreeView.Resources>
+                                    <Style TargetType="TreeViewItem">
+                                        <Setter Property="Background"    Value="Transparent"/>
+                                        <Setter Property="Foreground"    Value="#CDD6F4"/>
+                                        <Setter Property="Padding"       Value="4,2"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#45475A"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TreeView.Resources>
+                            </TreeView>
+                        </Grid>
+                    </Border>
+
+                    <!-- Action bar -->
+                    <Border Grid.Row="4" Background="#313244" CornerRadius="8"
+                            Padding="12,10" Margin="0,8,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" x:Name="BtnGatherDups"
+                                    Content="&#x1F4E6;  Rassembler doublons…"
+                                    Style="{StaticResource SecondaryBtn}"
+                                    IsEnabled="False" Margin="0,0,8,0"/>
+
+                            <Button Grid.Column="1" x:Name="BtnPurgeDups"
+                                    Content="&#x1F5D1;  Purger…"
+                                    Style="{StaticResource DangerBtn}"
+                                    IsEnabled="False" Margin="0,0,8,0"/>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <CheckBox x:Name="ChkDryRun" IsChecked="True"
+                                          Foreground="#F9E2AF" Margin="0,0,12,0">
+                                    <TextBlock Text="Simulation (dry-run)" FontSize="12"/>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkRecycleBin" IsChecked="True"
+                                          Foreground="#CDD6F4">
+                                    <TextBlock Text="Corbeille si possible" FontSize="12"/>
+                                </CheckBox>
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="3" x:Name="TxtDupErrors"
+                                       Text="" Foreground="#F38BA8"
+                                       FontSize="11" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- ══════════ STATUS BAR ══════════ -->
+        <Border Grid.Row="2" Background="#313244" Padding="12,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" x:Name="TxtStatusBar"
+                           Text="DiskLensPS prêt — périmètre : C:\Users"
+                           Foreground="#6C7086" FontSize="11"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <TextBlock Grid.Column="1"
+                           Text="PowerShell 7 + WPF"
+                           Foreground="#45475A" FontSize="10"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
